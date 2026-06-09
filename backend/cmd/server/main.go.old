@@ -1,0 +1,92 @@
+package main
+
+import (
+    "log"
+    "os"
+    
+    "mydigitranslator/internal/infrastructure/ai"
+    "mydigitranslator/internal/infrastructure/database"
+    httpAuth "mydigitranslator/internal/interface/http/auth"
+    httpMiddleware "mydigitranslator/internal/interface/http/middleware"
+    httpTranslation "mydigitranslator/internal/interface/http/translation"
+    "mydigitranslator/internal/usecase"
+    
+    "github.com/gin-gonic/gin"
+    "gorm.io/driver/postgres"
+    "gorm.io/gorm"
+)
+
+func main() {
+    // Load environment variables
+    jwtSecret := os.Getenv("JWT_SECRET")
+    if jwtSecret == "" {
+        jwtSecret = "mydigitranslator_secret_key_2024"
+    }
+    
+    // Database connection from .env
+    dsn := "host=localhost user=postgres password=newpassword123 dbname=digitrans port=5455 sslmode=disable"
+    
+    db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+    if err != nil {
+        log.Fatal("Failed to connect to database:", err)
+    }
+    
+    log.Println("✅ Database connected")
+    
+    // Setup repositories
+    translationRepo := database.NewTranslationRepository(db)
+    voiceRepo := database.NewVoiceTranslationRepository(db)
+    userRepo := database.NewUserRepository(db)
+    
+    // Setup AI client (using mock for now)
+    translatorAI := ai.NewMockTranslator()
+    
+    // Setup usecases
+    translationUsecase := usecase.NewTranslationUsecase(translationRepo, voiceRepo, translatorAI)
+    authUsecase := usecase.NewAuthUsecase(userRepo, jwtSecret)
+    
+    // Setup handlers
+    translationHandler := httpTranslation.NewHandler(translationUsecase)
+    authHandler := httpAuth.NewHandler(authUsecase, jwtSecret)
+    
+    // Setup router
+    r := gin.Default()
+    r.Use(httpMiddleware.CORSMiddleware())
+    
+    // Health check
+    r.GET("/api/v2/ping", func(c *gin.Context) {
+        c.JSON(200, gin.H{"message": "pong", "version": "v2"})
+    })
+    
+    // API routes
+    api := r.Group("/api/v2")
+    {
+        // Public auth routes
+        auth := api.Group("/auth")
+        {
+            auth.POST("/register", authHandler.Register)
+            auth.POST("/login", authHandler.Login)
+        }
+        
+        // Protected routes
+        protected := api.Group("/")
+        protected.Use(httpMiddleware.AuthMiddleware(jwtSecret))
+        {
+            protected.GET("/auth/me", authHandler.GetMe)
+            
+            translation := protected.Group("/translate")
+            {
+                translation.POST("/text", translationHandler.Translate)
+                translation.GET("/history", translationHandler.GetHistory)
+                translation.DELETE("/:id", translationHandler.DeleteTranslation)
+            }
+        }
+    }
+    
+    log.Println("🚀 Server running on :8989")
+    log.Println("📡 API available at: http://localhost:8989/api/v2")
+    
+    if err := r.Run(":8989"); err != nil {
+        log.Fatal("Failed to start server:", err)
+    }
+}

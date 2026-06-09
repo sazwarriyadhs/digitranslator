@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # STT - Go Whisper
+  whisper:
+    image: ghcr.io/mutablelogic/go-whisper:latest
+    ports:
+      - "8081:8081"
+    volumes:
+      - whisper-models:/models
+    environment:
+      - WHISPER_MODEL=base
+      - WHISPER_PORT=8081
+    command: ["--model", "base", "--port", "8081"]
+
+  # Translation - LibreTranslate
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    ports:
+      - "5000:5000"
+    environment:
+      - LT_LOAD_ONLY=en,id,ja,ko,zh,fr,de,es
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # TTS - Out Loud (Windows native, not in Docker)
+  # Out Loud runs natively on Windows at http://localhost:51730
+
+volumes:
+  whisper-models:

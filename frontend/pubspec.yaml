@@ -1,0 +1,40 @@
+name: mydigi_translator_app
+description: MyDigiTranslator - Real-time Voice Translation App
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  carousel_slider: ^5.1.1
+  
+  cupertino_icons: ^1.0.6
+  google_fonts: ^6.1.0
+  provider: ^6.1.1
+  http: ^1.1.0
+  shared_preferences: ^2.2.2
+  record: ^5.0.0
+  audioplayers: ^5.2.1
+  web_socket_channel: ^2.4.0
+  path_provider: ^2.1.1
+  permission_handler: ^11.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  
+  # Add assets only
+  assets:
+    - assets/images/
+    - assets/images/logo.png
+    - assets/animations/
+    - assets/sounds/
+    - assets/banner/1.png
+    - assets/banner/2.png
+    - assets/banner/3.png

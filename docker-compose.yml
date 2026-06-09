@@ -1,0 +1,101 @@
+services:
+  # Backend Services
+  api-gateway:
+    build: ./backend/api-gateway
+    container_name: digitrans-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+
+  auth-service:
+    build: ./backend/auth-service
+    container_name: digitrans-auth
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+
+  translation-service:
+    build: ./backend/translation-service
+    container_name: digitrans-translation
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+
+  speech-service:
+    build: ./backend/speech-service
+    container_name: digitrans-speech
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+
+  media-service:
+    build: ./backend/media-service
+    container_name: digitrans-media
+    ports:
+      - "3004:3004"
+    environment:
+      PORT: 3004
+    volumes:
+      - ./storage:/app/storage
+
+  websocket-service:
+    build: ./backend/websocket-service
+    container_name: digitrans-websocket
+    ports:
+      - "3005:3005"
+    environment:
+      PORT: 3005
+
+  ocr-service:
+    build: ./backend/ocr-service
+    container_name: digitrans-ocr
+    ports:
+      - "3006:3006"
+    environment:
+      PORT: 3006
+
+  notification-service:
+    build: ./backend/notification-service
+    container_name: digitrans-notification
+    ports:
+      - "3007:3007"
+    environment:
+      PORT: 3007
+
+  # Database & Cache
+  postgres:
+    image: postgres:15-alpine
+    container_name: digitrans-postgres
+    environment:
+      POSTGRES_DB: digitrans
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: newpassword123
+    ports:
+      - "5455:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: digitrans-redis
+    ports:
+      - "6380:6379"
+    restart: unless-stopped
+
+  # Translation Engine
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    container_name: digitrans-libretranslate
+    command: --load-only en,id,ja,ko,zh,fr,de,es,ar
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+

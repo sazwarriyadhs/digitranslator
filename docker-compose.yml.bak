@@ -1,0 +1,24 @@
+services:
+  api-gateway:
+    build: ./backend/api-gateway
+    container_name: digitrans-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+
+  auth-service:
+    build: ./backend/auth-service
+    container_name: digitrans-auth
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+
+  translation-service:
+    build: ./backend/translation-service
+    container_name: digitrans-translation
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
